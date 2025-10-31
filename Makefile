@@ -7,6 +7,7 @@ BINARY_NAME := $(APP_NAME)
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo "v0.1.0")
 BUILD_TIME := $(shell date -u '+%Y-%m-%d_%H:%M:%S')
 GIT_COMMIT := $(shell git rev-parse HEAD 2>/dev/null || echo "unknown")
+COMPOSE_FILE := $(realpath deploy/podman/compose.yaml)
 
 # Go variables
 GO_VERSION := 1.21
@@ -85,6 +86,14 @@ build-darwin: ## Build the application binary for macOS
 	@echo "Building $(BINARY_NAME) for darwin/amd64..."
 	@mkdir -p $(BUILD_DIR)
 	CGO_ENABLED=$(CGO_ENABLED) GOOS=darwin GOARCH=amd64 go build $(BUILD_FLAGS) -o $(BUILD_DIR)/$(BINARY_NAME)-darwin-amd64 cmd/server/main.go
+
+.PHONY: compose-up
+compose-up:
+	podman-compose -f $(COMPOSE_FILE) up -d
+
+.PHONY: compose-down
+compose-down:
+	podman-compose -f $(COMPOSE_FILE) down
 
 .PHONY: build-all
 build-all: build-linux build-windows build-darwin ## Build binaries for all platforms

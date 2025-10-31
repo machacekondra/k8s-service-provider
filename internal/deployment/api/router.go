@@ -37,6 +37,15 @@ func SetupRouter(deployService services.DeploymentServiceInterface, logger *zap.
 			deployments.PUT("/:id", handler.UpdateDeployment)
 			deployments.DELETE("/:id", handler.DeleteDeployment)
 		}
+
+		// Metadata route
+		services := v1.Group("/services")
+		{
+			services.GET("", handler.ListServices)
+			services.GET("/:id", handler.GetService)
+			services.GET("/:id/schema", handler.GetServiceSchema)
+
+		}
 	}
 
 	return router
